@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111a35">
+  <title>Математический Новосибирск — виртуальная экскурсия-квест</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="start-screen" id="startScreen">
+    <div class="start-sky-math math-left" aria-hidden="true">π</div>
+    <div class="start-sky-math math-right" aria-hidden="true">a² + b² = c²</div>
+    <div class="start-title-wrap">
+      <h1 class="start-title">МАТЕМАТИЧЕСКИЙ<br>НОВОСИБИРСК</h1>
+      <p class="start-subtitle">Виртуальная экскурсия-квест</p>
+    </div>
+    <section class="menu">
+      <div class="menu-buttons">
+        <button class="main-button" id="startButton"><span class="button-caret">▶</span> Начать путешествие</button>
+        <button class="menu-button" id="aboutButton">О проекте</button>
+        <button class="menu-button" id="rulesButton">Правила</button>
+      </div>
+    </section>
+    <div class="bottom-note">ТВОЁ МАТЕМАТИЧЕСКОЕ ПРИКЛЮЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</div>
+    <div class="start-credits">Автор: Тарасова М., 9Г<br>Руководитель: Телешихина М.П., учитель математики</div>
+  </main>
+
+  <main class="map-screen hidden" id="mapScreen">
+    <header class="map-header">
+      <div class="map-heading">✦ <span>Карта маршрута</span></div>
+      <div class="map-actions">
+        <div class="level-pill" id="currentLevelLabel">7–8 класс</div>
+        <div class="progress-box">★ <span id="progressCount">0 / 8</span></div>
+        <button class="icon-button" id="settingsButton" aria-label="Настройки уровня" title="Изменить уровень">⚙</button>
+      </div>
+    </header>
+
+    <section class="map-world" id="mapWorld" aria-label="Карта маршрута по Академгородку">
+      <svg class="route-line" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="145,210 135,385 400,150 405,330 625,185 650,390 860,165 875,390" />
+      </svg>
+      <div id="mapPoints" class="map-points"></div>
+      <div class="map-hint">▶ <span>Выбери номер<br>или объект на карте</span></div>
+    </section>
+    <div class="map-footer">
+      <button class="back-home" id="homeButton">← На главный экран</button>
+      <span class="footer-note">Нажми на метку или сам объект, чтобы открыть остановку</span>
+    </div>
+  </main>
+
+  <div class="modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="modal-card">
+      <button class="close-button" id="closeInfoModal" aria-label="Закрыть">✕</button>
+      <h2 id="infoTitle"></h2><p id="infoText"></p>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
+    <div class="modal-card level-card">
+      <button class="close-button" id="closeLevelModal" aria-label="Закрыть">✕</button>
+      <p class="eyebrow">ПОДБЕРИ СЛОЖНОСТЬ</p>
+      <h2 id="levelTitle">На каком уровне будем играть?</h2>
+      <p class="level-intro">На всех уровнях маршрут и видео одинаковые — меняются только математические задания.</p>
+      <div class="level-options">
+        <button class="level-option" data-level="easy"><b>Начальный</b><span>7–8 класс</span><small>Вычисления, проценты и базовая геометрия</small></button>
+        <button class="level-option" data-level="medium"><b>Средний</b><span>9–10 класс</span><small>Функции, геометрия и более сложные вычисления</small></button>
+        <button class="level-option" data-level="advanced"><b>Продвинутый</b><span>Для увлечённых математикой и взрослых</span><small>Задачи повышенной сложности и рассуждения</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="place-overlay hidden" id="placeOverlay" role="dialog" aria-modal="true" aria-labelledby="placeTitle">
+    <section class="place-card">
+      <button class="close-button" id="closePlace" aria-label="Закрыть">✕</button>
+      <p class="place-number" id="placeNumber"></p>
+      <h2 id="placeTitle"></h2>
+
+      <section id="videoStep" class="step-panel">
+        <div class="video-frame">
+          <video id="placeVideo" controls playsinline preload="metadata">
+            Твой браузер не поддерживает воспроизведение видео.
+          </video>
+          <div class="video-placeholder hidden" id="videoPlaceholder">Видео не загрузилось. Проверь, что папка videos находится рядом с index.html.</div>
+        </div>
+        <div class="step-actions">
+          <button class="main-button" id="toTaskButton">Перейти к заданию →</button>
+        </div>
+      </section>
+
+      <section id="taskStep" class="step-panel hidden">
+        <div class="task-box">
+          <div class="task-meta"><span id="taskLevelName"></span><span id="taskCounter"></span></div>
+          <h3>Твоё задание</h3>
+          <p id="taskQuestion" class="task-question"></p>
+          <div class="task-hint hidden" id="hintBox"><b>Подсказка мышки:</b><p id="hintText"></p></div>
+          <div class="task-solution hidden" id="solutionBox"><b>Полное решение:</b><p id="solutionText"></p></div>
+          <div class="task-tools">
+            <button class="small-button" id="hintButton">Подсказка</button>
+            <button class="small-button" id="solutionButton">Показать решение</button>
+          </div>
+        </div>
+
+        <div class="board-panel">
+          <div class="board-heading"><b>Рабочая доска</b><span>Пиши мышкой или пальцем</span></div>
+          <canvas id="workCanvas" aria-label="Поле для записей и вычислений"></canvas>
+          <div class="board-tools">
+            <button class="small-button" id="undoButton">↶ Отменить</button>
+            <button class="small-button" id="clearButton">Очистить</button>
+            <label class="pen-size">Толщина <input id="penSize" type="range" min="2" max="8" value="4"></label>
+          </div>
+        </div>
+
+        <div class="answer-row">
+          <label for="answerInput">Твой ответ</label>
+          <input id="answerInput" type="text" autocomplete="off" placeholder="Введи ответ здесь">
+          <button class="main-button" id="checkButton">Проверить</button>
+        </div>
+        <div class="feedback hidden" id="feedbackBox" role="status"></div>
+        <div class="step-actions task-bottom-actions">
+          <button class="menu-button" id="backToVideoButton">← К видео</button>
+          <button class="main-button hidden" id="finishPlaceButton">Засчитать остановку ✓</button>
+        </div>
+      </section>
+      <aside class="mouse-guide" id="mouseGuide" aria-live="polite">
+        <img id="mouseSprite" src="images/mouse-idle.png" alt="Мышка-помощница">
+        <div class="mouse-guide-bubble">
+          <b>Мышка-помощница</b>
+          <p id="mouseLine">Привет! Я помогу тебе в путешествии.</p>
+          <button type="button" id="mouseSoundButton" class="mouse-sound-button" aria-pressed="true">♪ Звук: вкл.</button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="completion-overlay hidden" id="completionOverlay" role="dialog" aria-modal="true" aria-labelledby="certificateTitle">
+    <div class="completion-scene">
+      <p class="completion-kicker">ПОСЛЕДНЯЯ НАГРАДА</p>
+      <div class="voxel-chest" id="voxelChest" aria-hidden="true">
+        <div class="chest-lid"></div><div class="chest-body"><span class="chest-lock"></span></div>
+      </div>
+      <section class="certificate-card hidden" id="certificateCard">
+        <div class="certificate-topline"><span>✦</span><span>МАТЕМАТИЧЕСКИЙ НОВОСИБИРСК</span><span>✦</span></div>
+        <p class="certificate-eyebrow">СЕРТИФИКАТ ПОКОРИТЕЛЯ</p>
+        <h2 id="certificateTitle">АКАДЕМГОРОДКА</h2>
+        <div class="certificate-ribbon">КВЕСТ ПРОЙДЕН!</div>
+        <p class="certificate-copy">Настоящий сертификат подтверждает, что его обладатель прошёл все восемь остановок, справился с математическими испытаниями и покорил Академгородок!</p>
+        <div class="certificate-stamp"><span>★</span><b>8 / 8</b><small>ТОЧЕК ПРОЙДЕНО</small></div>
+        <p class="certificate-footer">За любознательность, смекалку и математическую отвагу.</p>
+        <div class="certificate-signature">Выдано в Академгородке · 2026</div>
+        <button type="button" class="credits-link" id="showCreditsButton">Перейти к титрам-завершению →</button>
+      </section>
+      <section class="credits-card hidden" id="creditsCard">
+        <p class="certificate-eyebrow">СОЗДАТЕЛИ ПРОЕКТА</p>
+        <h2>Математический Новосибирск</h2>
+        <div class="credits-line"><span>Автор</span><b>Тарасова Мираслава Андреевна, 9Г</b></div>
+        <div class="credits-line"><span>Руководитель</span><b>Телешихина М.П., учитель математики</b></div>
+        <p class="credits-thanks">Спасибо за путешествие! Пусть каждая задача станет новым открытием.</p>
+        <button class="main-button" id="returnToMapButton">Вернуться к карте</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
